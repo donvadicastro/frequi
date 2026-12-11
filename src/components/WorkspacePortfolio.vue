@@ -142,10 +142,10 @@ watch(
         <div>
           <dt>Change over recorded period</dt>
           <dd :class="{ gain: (group.change ?? 0) > 0, loss: (group.change ?? 0) < 0 }">
-            {{ number(group.change) }} <small>{{ group.currency }}</small>
-            <small class="change-percent" title="Percentage change from the first recorded balance">
-              ({{ percent(group.changeRatio) }})
-            </small>
+            {{ number(group.change) }} {{ group.currency }} /
+            <span class="change-percent" title="Percentage change from the first recorded balance">
+              {{ percent(group.changeRatio) }}
+            </span>
           </dd>
         </div>
       </dl>
@@ -282,7 +282,6 @@ dd small {
   font-weight: 400;
 }
 dd .change-percent {
-  color: inherit;
   white-space: nowrap;
 }
 .gain {

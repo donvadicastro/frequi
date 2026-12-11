@@ -390,7 +390,7 @@ test('Commons keeps live and dry-run summaries, wallet history, holdings and act
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(panel.getByRole('heading', { name: 'Live portfolio', exact: true })).toBeVisible();
   await expect(panel.locator('.history-stats dd').nth(1)).toContainText('1,000 USDT');
-  await expect(panel.locator('.history-stats dd').nth(2)).toContainText('(+11.11%)');
+  await expect(panel.locator('.history-stats dd').nth(2)).toContainText('100 USDT / +11.11%');
   await expect(activity).toContainText('LiveBot');
   await expect(activity).not.toContainText('TestBot');
   await expect(activity).not.toContainText('UnknownBot');
@@ -404,7 +404,7 @@ test('Commons keeps live and dry-run summaries, wallet history, holdings and act
     panel.getByRole('heading', { name: 'Dry-run portfolio', exact: true }),
   ).toBeVisible();
   await expect(panel.locator('.history-stats dd').nth(1)).toContainText('2,000 USDT');
-  await expect(panel.locator('.history-stats dd').nth(2)).toContainText('(+5.26%)');
+  await expect(panel.locator('.history-stats dd').nth(2)).toContainText('100 USDT / +5.26%');
   await expect(activity).toContainText('TestBot');
   await expect(activity).not.toContainText('LiveBot');
   await expect(activity).not.toContainText('UnknownBot');
@@ -418,13 +418,13 @@ test('Commons keeps live and dry-run summaries, wallet history, holdings and act
   historyStart = 'loss';
   await panel.getByRole('button', { name: 'Refresh history' }).click();
   await expect(change).toContainText('-100 USDT');
-  await expect(change).toContainText('(-9.09%)');
+  await expect(change).toContainText('-100 USDT / -9.09%');
   await expect(change).toHaveClass('loss');
   historyStart = 'unchanged';
   await panel.getByRole('button', { name: 'Refresh history' }).click();
-  await expect(change).toContainText('(0.00%)');
+  await expect(change).toContainText('0 USDT / 0.00%');
   historyStart = 'zero';
   await panel.getByRole('button', { name: 'Refresh history' }).click();
   await expect(change).toContainText('1,000 USDT');
-  await expect(change).toContainText('(—)');
+  await expect(change).toContainText('1,000 USDT / —');
 });
