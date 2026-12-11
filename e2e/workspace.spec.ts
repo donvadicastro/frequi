@@ -251,6 +251,7 @@ test('Commons keeps live and dry-run summaries, wallet history, holdings and act
   const firstFill = Date.UTC(2026, 9, 9);
   const modeValue = (url: string) =>
     url.includes('/unknown/') ? 9000 : url.includes('/live/') ? 1000 : 2000;
+  let historyStart: 'gain' | 'loss' | 'zero' | 'unchanged' = 'gain';
   await page.route('**/api/v1/show_config', (route) => {
     if (route.request().url().includes('/unknown/')) return route.fulfill({ json: {} });
     const live = route.request().url().includes('/live/');
@@ -285,7 +286,16 @@ test('Commons keeps live and dry-run summaries, wallet history, holdings and act
       json: {
         columns: ['__date_ts', 'total_quote'],
         data: [
-          [firstFill, total - 100],
+          [
+            firstFill,
+            historyStart === 'zero'
+              ? 0
+              : historyStart === 'loss'
+                ? total + 100
+                : historyStart === 'unchanged'
+                  ? total
+                  : total - 100,
+          ],
           [firstFill + 3600000, total],
         ],
         length: 2,
@@ -380,6 +390,7 @@ test('Commons keeps live and dry-run summaries, wallet history, holdings and act
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(panel.getByRole('heading', { name: 'Live portfolio', exact: true })).toBeVisible();
   await expect(panel.locator('.history-stats dd').nth(1)).toContainText('1,000 USDT');
+  await expect(panel.locator('.history-stats dd').nth(2)).toContainText('(+11.11%)');
   await expect(activity).toContainText('LiveBot');
   await expect(activity).not.toContainText('TestBot');
   await expect(activity).not.toContainText('UnknownBot');
@@ -393,6 +404,7 @@ test('Commons keeps live and dry-run summaries, wallet history, holdings and act
     panel.getByRole('heading', { name: 'Dry-run portfolio', exact: true }),
   ).toBeVisible();
   await expect(panel.locator('.history-stats dd').nth(1)).toContainText('2,000 USDT');
+  await expect(panel.locator('.history-stats dd').nth(2)).toContainText('(+5.26%)');
   await expect(activity).toContainText('TestBot');
   await expect(activity).not.toContainText('LiveBot');
   await expect(activity).not.toContainText('UnknownBot');
@@ -402,4 +414,17 @@ test('Commons keeps live and dry-run summaries, wallet history, holdings and act
   await page.getByRole('button', { name: 'Portfolio live', exact: true }).click();
   await expect(panel.getByRole('heading', { name: 'Live portfolio', exact: true })).toBeVisible();
   await expect(allocation).toContainText('BTC: 30.00%');
+  const change = panel.locator('.history-stats dd').nth(2);
+  historyStart = 'loss';
+  await panel.getByRole('button', { name: 'Refresh history' }).click();
+  await expect(change).toContainText('-100 USDT');
+  await expect(change).toContainText('(-9.09%)');
+  await expect(change).toHaveClass('loss');
+  historyStart = 'unchanged';
+  await panel.getByRole('button', { name: 'Refresh history' }).click();
+  await expect(change).toContainText('(0.00%)');
+  historyStart = 'zero';
+  await panel.getByRole('button', { name: 'Refresh history' }).click();
+  await expect(change).toContainText('1,000 USDT');
+  await expect(change).toContainText('(—)');
 });

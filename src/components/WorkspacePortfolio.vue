@@ -38,11 +38,22 @@ const groups = computed(() => {
       first,
       last,
       change: first !== undefined && last !== undefined ? last - first : undefined,
+      changeRatio:
+        first !== undefined && first > 0 && last !== undefined ? (last - first) / first : undefined,
     };
   });
 });
 const number = (value: number | undefined) =>
   value === undefined ? '—' : value.toLocaleString(undefined, { maximumFractionDigits: 2 });
+const percent = (value: number | undefined) =>
+  value === undefined
+    ? '—'
+    : value.toLocaleString(undefined, {
+        style: 'percent',
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+        signDisplay: 'exceptZero',
+      });
 async function refresh() {
   if (loading.value) return;
   loading.value = true;
@@ -132,6 +143,9 @@ watch(
           <dt>Change over recorded period</dt>
           <dd :class="{ gain: (group.change ?? 0) > 0, loss: (group.change ?? 0) < 0 }">
             {{ number(group.change) }} <small>{{ group.currency }}</small>
+            <small class="change-percent" title="Percentage change from the first recorded balance">
+              ({{ percent(group.changeRatio) }})
+            </small>
           </dd>
         </div>
       </dl>
@@ -266,6 +280,10 @@ dd small {
   font-size: 11px;
   color: var(--ui-text-muted);
   font-weight: 400;
+}
+dd .change-percent {
+  color: inherit;
+  white-space: nowrap;
 }
 .gain {
   color: #20835e;
